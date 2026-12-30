@@ -1,4 +1,5 @@
-SizeLS benchmark, 2026-12-30. Ryzen 7 7800X3D, Windows 11, SATA SSDs. Times include start-up.
+SizeLS benchmark, 2026-12-30. Ryzen 7 7800X3D, Windows 11. Times include start-up.
+The 845,704 and 1,06x,xxx file drives are SATA SSDs, the 3.5 million file system drive is NVMe.
 
 WHOLE DRIVE, 845,704 files, 18,888 folders, 288 GB
 Round 1
@@ -45,3 +46,31 @@ VERSION 1 AGAINST VERSION 2 (scan time, file list in memory)
 
 NOT IN MEMORY
 845,704 files      version 1: 40.3 s, then 30.0 s
+
+AGAINST WIZTREE 4.35, 2026-12-30 (seconds, start-up included; wiztree.ps1)
+WizTree wrote a CSV of the top level only: /exportfiles=0 /exportmaxdepth=1
+
+Not administrator            SizeLS                  WizTree
+845,704 files (WD Green)     0.72  0.68  0.64        2.31  2.21  2.25
+1,067,919 files (Gigabyte)   1.97  2.28  1.56        3.19  7.93  3.17
+3,514,065 files (NV3)        24.04 23.56 23.94       27.02 35.94 28.04
+
+Both as administrator        SizeLS                  WizTree (reads the MFT)
+WD Green                     0.96  0.64  0.73        9.36  10.87  9.67
+Gigabyte                     3.60  1.54  4.98        6.85  10.03  6.95
+NV3 (3,589,839 files)        26.65 28.31 28.52       12.82 12.78  12.50
+WD Green, cache cleared      8.71  8.77              13.82 15.19
+Cache cleared with Sysinternals RAMMap -Es -Em -Et before every run.
+
+SYSTEM DRIVE, 3.5 million files, not administrator, one run each
+powershell     310.51 s  3514535 files 669.7 GiB
+python         stopped after 10 minutes, not finished
+
+RAW DRIVE SPEED, DiskSpd 2.3, -Sh -w0 -t1, 4 to 5 s each
+                             1 MiB, 8 at a time   4 KiB random, 1   4 KiB random, 32
+Kingston SNV3S1000G, NVMe    5538 MiB/s           11422 per second  132047 per second
+Gigabyte GSTFS30256GTTD      510 MiB/s            6093              57400
+WD WDS480G2G0A, new file     517 MiB/s            3885              29480
+WD WDS480G2G0A, old files    68, 146, 249, 273    45, 109, 308, 338 312
+The WD reads files that were written months ago far slower than new ones.
+Other programs were open (about 20% processor load) during all of these.

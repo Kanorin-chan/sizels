@@ -44,4 +44,4 @@ Search before adding a function. These exist already:
 - [x] Engine, CLI, AI tools: self-test, plus real scans of C:, F: and W: with the same totals as version 1.
 - [x] Window: self-test and screenshots at 150% scaling. Not tried: moving it between screens with different scaling.
 - [ ] Reading the NTFS index directly (MFT). Would help the first scan after a restart, but needs administrator rights.
-- Measured speeds: `docs/benchmark/results.txt`.
+- Measured speeds: `docs/benchmark/results.txt`. WizTree as administrator (MFT) beats us on C: (13 s against 28 s) and loses on the SATA drives, so an MFT reader only pays off on big, fast drives.
