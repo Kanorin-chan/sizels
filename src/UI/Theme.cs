@@ -78,7 +78,7 @@ public static class Icons
 {
     public const string Back = "\uE72B", Forward = "\uE72A", Up = "\uE74A", More = "\uE712",
         Stop = "\uE71A", Rescan = "\uE72C", Find = "\uE721", Add = "\uE710", Clear = "\uE711",
-        Folder = "\uE8B7", File = "\uE7C3", Closed = "\uE76C", Open = "\uE70D", Drive = "\uEDA2",
+        Folder = "\uE8B7", File = "\uE7C3", Closed = "\uE76C", Open = "\uE70D", Drive = "\uEDA2", Admin = "\uEA18",
         SortUp = "\uE70E", SortDown = "\uE70D";
 
     static readonly string Family = Installed("Segoe Fluent Icons") ? "Segoe Fluent Icons" : "Segoe MDL2 Assets";

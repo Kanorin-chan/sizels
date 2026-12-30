@@ -19,6 +19,7 @@ Search before adding a function. These exist already:
 | Rows with CLI filters and order | `Cli.Pick(root, options)`, `Cli.Table(rows, total, options, writer)`. `Mcp.cs` is only a translation onto these |
 | Sizes as text, and back | `Format.Size`, `Format.Change` (signed), `Format.TryBytes` |
 | "What would this free" | `WhatIf` (path -> bytes) |
+| Administrator: are we, restart, read protected folders | `Util/Admin.cs` |
 | Slow work in the window | `MainForm.Work(text, act)`: progress, Stop, errors. Never on the UI thread |
 
 ## Rules

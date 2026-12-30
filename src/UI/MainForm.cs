@@ -50,6 +50,7 @@ public sealed class MainForm : Form
     readonly IconButton _btnForward = new(Icons.Forward, "Forward (Alt+Right)");
     readonly IconButton _btnUp = new(Icons.Up, "Up one folder (Backspace)");
     readonly IconButton _btnScan = new(Icons.Rescan, "Scan again (F5)");
+    readonly IconButton _btnAdmin = new(Icons.Admin, "Restart as administrator");
     readonly IconButton _btnMore = new(Icons.More, "More");
     readonly PathBar _path = new();
     readonly FindBox _findBox = new();
@@ -81,7 +82,7 @@ public sealed class MainForm : Form
         _unit = Enum.TryParse<SizeUnit>(_cfg.Unit, out var u) ? u : SizeUnit.Auto;
         _view = Math.Max(0, Array.FindIndex(ViewNames, v => v.Equals(_cfg.View, StringComparison.OrdinalIgnoreCase)));
 
-        Text = "SizeLS";
+        Text = AppName;
         Font = new Font("Segoe UI", 9.75f);
         AutoScaleMode = AutoScaleMode.None;   // laid out by hand below, for whatever screen it is on
         StartPosition = FormStartPosition.CenterScreen;
@@ -95,7 +96,7 @@ public sealed class MainForm : Form
             Math.Min(LogicalToDeviceUnits(_cfg.WindowHeight), screen.Height * 90 / 100));
         if (_cfg.Maximized) WindowState = FormWindowState.Maximized;
 
-        Controls.AddRange(new Control[] { _side, _btnBack, _btnForward, _btnUp, _path, _btnScan, _findBox, _btnMore, _heading, _list, _chart });
+        Controls.AddRange(new Control[] { _side, _btnBack, _btnForward, _btnUp, _path, _btnAdmin, _btnScan, _findBox, _btnMore, _heading, _list, _chart });
         for (int i = 0; i < Controls.Count; i++) Controls[i].TabIndex = i;
 
         _list.SetUnit(_unit);
@@ -110,6 +111,8 @@ public sealed class MainForm : Form
         _btnForward.Click += (_, _) => GoForward();
         _btnUp.Click += (_, _) => GoUp();
         _btnScan.Click += (_, _) => { if (Busy) Stop(); else Rescan(); };
+        _btnAdmin.Visible = !Admin.Is;
+        _btnAdmin.Click += (_, _) => RestartAsAdmin();
         _btnMore.Click += (_, _) => ShowMore();
         _path.Picked += n => Go(n);
         _path.Entered += OpenPath;
@@ -124,7 +127,7 @@ public sealed class MainForm : Form
         _side.SideButton += SideButton;
         _heading.TabPicked += SetView;
 
-        foreach (var b in new[] { _btnBack, _btnForward, _btnUp, _btnScan, _btnMore })
+        foreach (var b in new[] { _btnBack, _btnForward, _btnUp, _btnAdmin, _btnScan, _btnMore })
             b.MouseEnter += (_, _) => _tip.SetToolTip(b, b.AccessibleName);
         _tip.Popup += (_, e) =>
         {
@@ -200,6 +203,7 @@ public sealed class MainForm : Form
         _findBox.SetBounds(right, top + S(2), find, b - S(4));
         right -= b + S(6);
         _btnScan.SetBounds(right, top, b, b);
+        if (!Admin.Is) _btnAdmin.SetBounds(right -= b, top, b, b);
         _path.SetBounds(x + S(6), top, Math.Max(S(40), right - x - S(12)), b);
 
         _heading.SetBounds(side, bar, w - side, S(72));
@@ -238,7 +242,7 @@ public sealed class MainForm : Form
         _heading.Tabs(_view, _current is null ? Array.Empty<string>() : ViewNames);
         _list.EmptyText = _find.Length > 0 || _place?.Rows is not null || _engine is not null ? ""
             : _current is null ? "Pick a drive on the left to see what is filling it. You can also drop a folder here."
-            : _current.Error ? "Windows does not allow reading this folder without administrator rights." : "This folder is empty.";
+            : _current.Error ? Admin.Is ? "Windows does not allow reading this folder." : "Windows does not allow reading this folder without administrator rights." : "This folder is empty.";
         _list.Visible = list;
         _chart.Visible = !list;
     }
@@ -287,7 +291,7 @@ public sealed class MainForm : Form
         if (_hovered is not null) line = _hovered;
         if (_message.Length > 0) line = _message;
         _heading.Set(big, line, progress);
-        Text = _current is null ? "SizeLS" : $"{_current.FullPath} - SizeLS";
+        Text = _current is null ? AppName : $"{_current.FullPath} - {AppName}";
     }
 
     void UpdateButtons()
@@ -331,6 +335,28 @@ public sealed class MainForm : Form
         base.WndProc(ref m);
         const int WM_DEVICECHANGE = 0x0219;
         if (m.Msg == WM_DEVICECHANGE && Visible) RefreshDrives();   // a USB stick came or went
+    }
+
+    /// <summary>What the title bar says: the one place that shows we are administrator.</summary>
+    static readonly string AppName = Admin.Is ? "SizeLS (administrator)" : "SizeLS";
+
+    internal const string WindowFlag = "-window";
+
+    /// <summary>What to start again with: the folder being scanned, else the one on screen.</summary>
+    internal string[] RestartArgs()
+    {
+        string path = _engine is not null ? _scanPath : _current?.FullPath ?? "";
+        return path.Length > 0 ? new[] { WindowFlag, path } : new[] { WindowFlag };
+    }
+
+    /// <summary>Rights cannot be added to a running program, so a new one takes over. This window
+    /// stays when the answer to Windows' question is no.</summary>
+    void RestartAsAdmin()
+    {
+        SaveSettings();   // the new window reads them while this one is still closing
+        string? failed = Admin.Restart(RestartArgs());
+        if (failed is null) Close();
+        else if (failed.Length > 0) Say($"Could not restart as administrator: {failed}");
     }
 
     // ------------------------------------------------------------------ scanning
@@ -403,7 +429,10 @@ public sealed class MainForm : Form
             // Do not pull someone away from what they opened while this was running.
             if (_place == before && !sameRoot) Go(root);
             else if (sameRoot) Relocate();
-            string denied = engine.Stats.Errors > 0 ? $"{Format.Count(engine.Stats.Errors)} folders need administrator rights and are not counted" : "";
+            long n = engine.Stats.Errors;
+            string denied = n == 0 ? "" : (n == 1 ? "1 folder " : $"{Format.Count(n)} folders ")
+                + (Admin.Is ? "could not be read" : n == 1 ? "needs administrator rights" : "need administrator rights")
+                + (n == 1 ? " and is not counted" : " and are not counted");
             if (denied.Length > 0) Say(denied);
             SaveSettings();
         }

@@ -1,4 +1,5 @@
 using SizeLS.UI;
+using SizeLS.Util;
 
 namespace SizeLS;
 
@@ -16,7 +17,12 @@ internal static class Program
             return;
         }
 
-        if (Cli.TryRun(args)) return;
+        Admin.ReadEverything();   // only does something when started as administrator
+
+        // "-window [folder]" is how the window starts itself again as administrator.
+        string? open = null;
+        if (args.Length > 0 && args[0] == MainForm.WindowFlag) open = args.ElementAtOrDefault(1) ?? "";
+        else if (Cli.TryRun(args)) return;
 
         // A crash inside a message handler shows up as a modal "Microsoft .NET" dialog
         // that blocks the window and tells you nothing. Log the real exception where it
@@ -27,7 +33,9 @@ internal static class Program
             Crash(e.ExceptionObject as Exception ?? new Exception(e.ExceptionObject?.ToString()));
 
         ApplicationConfiguration.Initialize();
-        Application.Run(new MainForm());
+        var window = new MainForm();
+        if (!string.IsNullOrEmpty(open)) window.Shown += (_, _) => window.OpenPath(open);
+        Application.Run(window);
     }
 
     static void Crash(Exception? e)

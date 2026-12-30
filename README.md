@@ -29,19 +29,19 @@ Ask an AI agent what is filling a drive and it writes a script, or runs `du`. Th
 
 `find`, `du` and the Python script open every single file to ask its size. SizeLS and PowerShell get the sizes together with the folder's list of names.
 
-<sub>Measured on 30 December 2026 on one PC (Ryzen 7 7800X3D, SATA SSD, Windows 11), start-up time included, all with the same file count and total. The drive's file list was already in memory. When it is not, everything waits for the disk: version 1 needed 40 seconds for this drive then, and version 2 took 5 seconds on a half-loaded one. `node_modules` is the median of three rounds. All runs and the scripts are in [docs/benchmark](docs/benchmark). Your numbers will differ.</sub>
+<sub>Measured on 30 December 2026 on one PC (Ryzen 7 7800X3D, SATA SSD, Windows 11), start-up time included, and every tool that finished found the same files. The drive's file list was already in memory. When it is not, everything waits for the disk: version 1 needed 40 seconds for this drive then, and version 2 took 5 seconds on a half-loaded one. `node_modules` is the median of three rounds. All runs and the scripts are in [docs/benchmark](docs/benchmark). Your numbers will differ.</sub>
 
 Version 2 reads each folder once instead of twice, and no longer waits for one level of folders to finish before it starts the next:
 
 | Drive | Files | Version 1 | Version 2 |
 |---|---|---|---|
-| W: | 845,704 | 1.2 s | **0.5 s** |
-| F: | 1,060,531 | 2.5 s | **1.7 s** |
-| C: | 3,508,580 | 35.7 s | **22.6 s** |
+| Data drive | 845,704 | 1.2 s | **0.5 s** |
+| Projects drive | 1,060,531 | 2.5 s | **1.7 s** |
+| System drive | 3,508,580 | 35.7 s | **22.6 s** |
 
 ## The window
 
-<img src="docs/img/list.png" alt="The list: folders sorted by size, each with a bar for its share, next to the drives and how full they are" width="900">
+<img src="docs/img/list.png" alt="The list: folders sorted by size, each with a bar for its share. The drive names are blurred on purpose" width="900">
 
 - **Drives on the left**, with how full they are. Click one. A drive that is almost full turns pink.
 - **List, Map, Types.** The same folder as a sorted list, as blocks, or by what kind of files it is made of.
@@ -109,7 +109,7 @@ It prints the result and nothing else. `sizels -help` lists every option; these 
 
 - **Sizes are binary**: 1 GB is 1024³ bytes, the same as Explorer. They are the length of the files, not the space they occupy, so compressed files, sparse files and hard links make the total differ from what Windows calls "used".
 - **Links to other folders are not followed**, so nothing is counted twice.
-- **Some folders need administrator rights.** They are counted as "could not be read", never skipped silently. `-admin` starts it elevated.
+- **Some folders need administrator rights.** They are counted as "could not be read", never skipped silently. The shield at the top restarts the window as administrator on the same folder, and `-admin` does it for a command. Windows then does not let you drop folders onto the window.
 - **Last opened dates can be days old**, because Windows writes them late.
 - A whole system drive takes memory: about 1.3 GB at its peak for 3.5 million files.
 

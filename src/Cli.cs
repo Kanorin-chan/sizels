@@ -572,15 +572,8 @@ public static class Cli
 
     static void ElevateAndExit(string[] args)
     {
-        try
-        {
-            var self = Environment.ProcessPath;
-            if (self is null) { Console.Error.WriteLine("cannot determine own executable path"); return; }
-            var start = new System.Diagnostics.ProcessStartInfo(self) { UseShellExecute = true, Verb = "runas" };
-            foreach (var a in args.Where(a => a != "-admin")) start.ArgumentList.Add(a);
-            System.Diagnostics.Process.Start(start);
-        }
-        catch (Exception e) { Console.Error.WriteLine($"elevation refused: {e.Message}"); }
+        if (Admin.Restart(args.Where(a => a != "-admin")) is { } failed)
+            Console.Error.WriteLine($"sizels: not started as administrator{(failed.Length > 0 ? ": " + failed : "")}");
     }
 
     // ---------------------------------------------------------------- help
@@ -891,6 +884,7 @@ OTHER
                 form.OpenPath(dir);
                 await Settle();
                 Check("window: scan opens the folder", form.CurrentPath == dir, form.CurrentPath);
+                Check("window: restart as administrator keeps the folder", form.RestartArgs().SequenceEqual(new[] { MainForm.WindowFlag, dir }));
                 form.OpenPath(deep);
                 Check("window: a path inside a scan opens without scanning", form.CurrentPath == deep && !form.IsBusy);
                 form.GoUp();
