@@ -1,0 +1,47 @@
+SizeLS benchmark, 2026-12-30. Ryzen 7 7800X3D, Windows 11, SATA SSDs. Times include start-up.
+
+WHOLE DRIVE, 845,704 files, 18,888 folders, 288 GB
+Round 1
+warmup           0.7 s
+sizels           0.7 s
+sizels           0.7 s
+sizels           0.7 s
+python         117.3 s   845704 files 287.8 GiB
+powershell      11.0 s   845704 files 287.8 GiB
+du             249.8 s   
+Round 2
+sizels         0.77 s
+powershell    11.28 s   845704 files 287.8 GiB
+python       108.10 s   845704 files 287.8 GiB
+find         stopped after 14 minutes, not finished
+du           no usable result: round 1 was disturbed by other work and stopped at 250 s
+
+node_modules, 17,295 files, 1,593 folders, 194 MB, three rounds
+sizels         0.19 s
+powershell     1.45 s   17295 files 0.2 GiB
+python         1.11 s   17295 files 0.2 GiB
+find          70.96 s   17295 files 0.2 GiB
+du             1.57 s
+sizels         0.19 s
+powershell     1.38 s   17295 files 0.2 GiB
+python         0.74 s   17295 files 0.2 GiB
+find           1.71 s   17295 files 0.2 GiB
+du             1.54 s
+sizels         0.20 s
+powershell     1.32 s   17295 files 0.2 GiB
+python         0.73 s   17295 files 0.2 GiB
+find           1.54 s   17295 files 0.2 GiB
+du             1.44 s
+
+AI tools (sizels -mcp), same whole drive
+first question     4.7 s (disk list only partly in memory at that moment)
+sizes of a folder  under 1 ms
+find by size       54 ms
+
+VERSION 1 AGAINST VERSION 2 (scan time, file list in memory)
+845,704 files      1.2 s          0.5 to 0.6 s
+1,060,531 files    2.4, 2.7 s     1.7, 1.6 s
+3,508,580 files    36.2, 35.2 s   22.1, 23.1 s
+
+NOT IN MEMORY
+845,704 files      version 1: 40.3 s, then 30.0 s
